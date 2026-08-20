@@ -1,0 +1,83 @@
+server:
+  http2:
+    enabled: true
+spring:
+  application:
+    name: gs-sb-ai-practice
+  main:
+    banner-mode: OFF
+  threads:
+    virtual:
+      enabled: true # Enable max DB and client connections
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: changeme
+
+    hikari:
+      # Minimum number of idle connections waiting in the pool
+      minimum-idle: 2
+      # Maximum number of active connections the pool will keep
+      maximum-pool-size: 10
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+    properties:
+      # Fetches 100 rows at a time (a safe, balanced default)
+      hibernate.jdbc.fetch_size: 100
+      # Tells Hibernate not to waste performance checking autocommit status
+      #      hibernate.connection.provider_disables_autocommit: true
+
+      hibernate.show_sql: true
+      hibernate.format_sql: true
+      hibernate.use_sql_comments: true
+      hibernate.jdbc.time_zone: UTC
+
+  ai:
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
+        max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
+        schema-validation: true
+        remove-existing-vector-store-table: false
+
+    google:
+      genai:
+        api-key: ${API_KEY}
+        chat:
+          options:
+#            model: gemini-3.1-flash-lite-preview
+            model: gemini-3.5-flash-lite
+        embedding:
+          api-key: ${API_KEY}
+          text:
+            model: gemini-embedding-2
+            options:
+              dimensions: 768
+
+
+
+logging:
+  structured:
+    #    format:
+    #      console: ecs
+    ecs:
+      service:
+        name: ${spring.application.name}
+        version: 1.0.0-SNAPSHOT
+        environment: DEVELOPMENT
+  level:
+    org.apache.hc.client5.http.wire: DEBUG
+    org.hibernate.orm.connections.pooling: ERROR
+    org.zalando.logbook.Logbook: TRACE
+    in.ashu.practice: DEBUG
+
+logbook:
+  format.style: http
+  predicate:
+    include:
+      - path: /api/**
