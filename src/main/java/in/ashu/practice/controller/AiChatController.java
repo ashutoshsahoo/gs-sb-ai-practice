@@ -116,7 +116,7 @@ public class AiChatController {
 
 
     @Operation(summary = "AI Vector Embedding", description = "Generate Vector Embedding for a text string using AI.")
-    @PostMapping("/embed")
+    @PostMapping(path = "/embed")
     public Map<String, EmbeddingResponse> embed(@Valid @RequestBody AiEmbeddingRequest request) {
         EmbeddingResponse embeddingResponse = this.embeddingModel.embedForResponse(List.of(request.message()));
         return Map.of("embedding", embeddingResponse);
@@ -124,7 +124,7 @@ public class AiChatController {
 
 
     @Operation(summary = "RAG-Vector DB Search", description = "Search using PgVector")
-    @PostMapping
+    @PostMapping(path = "search-similar-text")
     public List<Document> ragSearch(@Valid @RequestBody RagSearchRequest request) {
         // use the text expression language
         List<Document> documents = vectorStore.similaritySearch(
