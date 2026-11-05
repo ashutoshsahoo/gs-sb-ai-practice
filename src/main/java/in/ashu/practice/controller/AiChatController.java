@@ -132,7 +132,8 @@ public class AiChatController {
                         .query(request.query())
                         .topK(1)
                         .similarityThreshold(SIMILARITY_THRESHOLD)
-                        .filterExpression(request.filterExpression()).build());
+                        .filterExpression(request.filterExpression())
+                        .build());
 
         // programmatically using the Filter.Expression DSL:
         /*
