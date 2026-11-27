@@ -5,8 +5,11 @@ import in.ashu.practice.dto.RagSearchRequest;
 import in.ashu.practice.dto.TellMeAboutASubjectRequest;
 import in.ashu.practice.dto.VisitingPlaceRequest;
 import in.ashu.practice.stock.StockTool;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +34,18 @@ import java.util.Map;
 @RequestMapping(path = "/api/ai")
 @RequiredArgsConstructor
 @Slf4j
+
+@OpenAPIDefinition(
+        info = @Info(title = "AI Chat API", version = "1.0.0"),
+        tags = {
+                @Tag(name = "tell-a-joke"),
+                @Tag(name = "tell-about-a-subject"),
+                @Tag(name = "find-places-to-visit"),
+                @Tag(name = "fetch-stock-price"),
+                @Tag(name = "ai-vector-embedding"),
+                @Tag(name = "rag-vector-db-search")
+        }
+)
 public class AiChatController {
 
     /**
@@ -49,7 +64,7 @@ public class AiChatController {
 
     private final VectorStore vectorStore;
 
-    @Operation(summary = "Tells a joke", description = "Fetch a joke from AI")
+    @Operation(summary = "Tells a joke", description = "Fetch a joke from AI", tags = "tell-a-joke")
     @GetMapping(path = "/chat/joke")
     public String tellMeAJoke() {
         String response = chatClient.prompt("Tell me a joke").call().content();
@@ -57,7 +72,7 @@ public class AiChatController {
         return response;
     }
 
-    @Operation(summary = "Tells about a subject", description = "Fetch details about a topic based on user's age.")
+    @Operation(summary = "Tells about a subject", description = "Fetch details about a topic based on user's age.", tags = "tell-about-a-subject")
     @PostMapping(path = "/chat/ask-about-subject")
     public String tellMeAboutASubject(@Valid @RequestBody TellMeAboutASubjectRequest request) {
         PromptTemplate promptTemplate = new PromptTemplate("""
@@ -71,7 +86,9 @@ public class AiChatController {
     }
 
 
-    @Operation(summary = "Find places to Visit", description = "Five most visited places of a country. This adds a System prompt along with the user request.")
+    @Operation(summary = "Find places to Visit",
+            description = "Five most visited places of a country. This adds a System prompt along with the user request.",
+            tags = "find-places-to-visit")
     @PostMapping(path = "/chat/find-places")
     public String findPlaces(@Valid @RequestBody VisitingPlaceRequest request) {
         //1. Template from user message
@@ -97,7 +114,7 @@ public class AiChatController {
     }
 
 
-    @Operation(summary = "Fetch Stock Price", description = "Fetch Stock price. This adds a Function calling along with the user request.")
+    @Operation(summary = "Fetch Stock Price", description = "Fetch Stock price. This adds a Function calling along with the user request.", tags = "fetch-stock-price")
     @PostMapping(path = "/chat/fetch-stock-price")
     public String getPriceByStockName(
             @Parameter(name = "stockName", description = "Stock Name", required = true, example = "Microsoft")
@@ -115,7 +132,7 @@ public class AiChatController {
     }
 
 
-    @Operation(summary = "AI Vector Embedding", description = "Generate Vector Embedding for a text string using AI.")
+    @Operation(summary = "AI Vector Embedding", description = "Generate Vector Embedding for a text string using AI.", tags = "ai-vector-embedding")
     @PostMapping(path = "/embed")
     public Map<String, EmbeddingResponse> embed(@Valid @RequestBody AiEmbeddingRequest request) {
         EmbeddingResponse embeddingResponse = this.embeddingModel.embedForResponse(List.of(request.message()));
@@ -123,7 +140,7 @@ public class AiChatController {
     }
 
 
-    @Operation(summary = "RAG-Vector DB Search", description = "Search using PgVector")
+    @Operation(summary = "RAG-Vector DB Search", description = "Search using PgVector", tags = "rag-vector-db-search")
     @PostMapping(path = "search-similar-text")
     public List<Document> ragSearch(@Valid @RequestBody RagSearchRequest request) {
         // use the text expression language
