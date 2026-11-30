@@ -51,7 +51,7 @@ public class AiChatController {
     /**
      * Only return results with score >= 0.7
      */
-    private static final double SIMILARITY_THRESHOLD = 0.7;
+    private static final double SIMILARITY_THRESHOLD = 0.4;
 
     @Value("classpath:/prompts/system-message-01.st")
     private Resource promptSystemMessage;
@@ -143,27 +143,16 @@ public class AiChatController {
     @Operation(summary = "RAG-Vector DB Search", description = "Search using PgVector", tags = "rag-vector-db-search")
     @PostMapping(path = "search-similar-text")
     public List<Document> ragSearch(@Valid @RequestBody RagSearchRequest request) {
+        log.info("RAG search query: {}", request.query());
         // use the text expression language
         List<Document> documents = vectorStore.similaritySearch(
                 SearchRequest.builder()
                         .query(request.query())
-                        .topK(1)
+                        .topK(5)
                         .similarityThreshold(SIMILARITY_THRESHOLD)
                         .filterExpression(request.filterExpression())
                         .build());
 
-        // programmatically using the Filter.Expression DSL:
-        /*
-        FilterExpressionBuilder b = new FilterExpressionBuilder();
-
-        vectorStore.similaritySearch(SearchRequest.builder()
-            .query("The World")
-            .topK(1)
-            .similarityThreshold(SIMILARITY_THRESHOLD)
-            .filterExpression(b.and(
-                b.in("author","john", "jill"),
-                b.eq("article_type", "blog")).build()).build());
-        */
         log.info("RAG search results count={} ", documents.size());
         log.debug("RAG search results={} ", documents);
         return documents;
