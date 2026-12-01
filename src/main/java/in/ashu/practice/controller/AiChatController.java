@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -51,7 +52,7 @@ public class AiChatController {
     /**
      * Only return results with score >= 0.7
      */
-    private static final double SIMILARITY_THRESHOLD = 0.4;
+    private static final double SIMILARITY_THRESHOLD = 0.7;
 
     @Value("classpath:/prompts/system-message-01.st")
     private Resource promptSystemMessage;
@@ -145,13 +146,14 @@ public class AiChatController {
     public List<Document> ragSearch(@Valid @RequestBody RagSearchRequest request) {
         log.info("RAG search query: {}", request.query());
         // use the text expression language
-        List<Document> documents = vectorStore.similaritySearch(
-                SearchRequest.builder()
-                        .query(request.query())
-                        .topK(5)
-                        .similarityThreshold(SIMILARITY_THRESHOLD)
-                        .filterExpression(request.filterExpression())
-                        .build());
+        SearchRequest.Builder builder = SearchRequest.builder()
+                .query(request.query())
+                .topK(3)
+                .similarityThreshold(SIMILARITY_THRESHOLD);
+        if (StringUtils.isNotBlank(request.filterExpression())) {
+            builder.filterExpression(request.filterExpression());
+        }
+        List<Document> documents = vectorStore.similaritySearch(builder.build());
 
         log.info("RAG search results count={} ", documents.size());
         log.debug("RAG search results={} ", documents);

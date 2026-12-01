@@ -67,6 +67,8 @@ Generates a vector embedding for a piece of text.
 ### `POST /api/ai/search-similar-text`
 
 Performs a similarity (RAG) search against the PgVector store.
+Read [vector-search-and-similarity-search-rag.md](vector-search-and-similarity-search-rag.md) for better understanding
+of vector search.
 
 - Request body: `{ "query": "The World", "filterExpression": "author in ['john', 'jill'] && article_type == 'blog'" }`
 - Runs `vectorStore.similaritySearch(...)` with `topK = 1` and a similarity threshold of `0.7`
